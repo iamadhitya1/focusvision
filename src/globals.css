@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { @apply border-zinc-800; }
+  body { @apply bg-[#0a0a0a] text-white font-mono; }
+}
+
+@keyframes pulse-border {
+  0%, 100% { box-shadow: 0 0 20px rgba(255,0,0,0.8), inset 0 0 20px rgba(255,0,0,0.3); }
+  50%       { box-shadow: 0 0 40px rgba(255,0,0,1),   inset 0 0 40px rgba(255,0,0,0.5); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 10px rgba(0,255,65,0.5); }
+  50%       { box-shadow: 0 0 20px rgba(0,255,65,0.8); }
+}
+
+.alert-border { animation: pulse-border 1.5s ease-in-out infinite; border: 3px solid #ff0000; }
+.safe-border  { animation: pulse-glow  3s   ease-in-out infinite; border: 2px solid #00ff41; }
+.glow-text    { text-shadow: 0 0 10px currentColor; }
+
+.scanner-grid {
+  background-image:
+    linear-gradient(rgba(0,255,65,0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,65,0.1) 1px, transparent 1px);
+  background-size: 20px 20px;
+}

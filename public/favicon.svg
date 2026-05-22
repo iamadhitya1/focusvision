@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Dark background -->
+  <rect width="64" height="64" rx="12" fill="#0a0a0a"/>
+
+  <!-- Eye outline -->
+  <path d="M8 32 C16 18, 48 18, 56 32 C48 46, 16 46, 8 32 Z"
+        stroke="#00ff41" stroke-width="2.5" fill="none"
+        stroke-linejoin="round"/>
+
+  <!-- Iris -->
+  <circle cx="32" cy="32" r="9" stroke="#00ff41" stroke-width="2" fill="#0a0a0a"/>
+
+  <!-- Pupil -->
+  <circle cx="32" cy="32" r="4" fill="#00ff41"/>
+
+  <!-- Scan line across eye -->
+  <line x1="8" y1="32" x2="56" y2="32" stroke="#00ff41" stroke-width="1" opacity="0.4"/>
+
+  <!-- Corner ticks - top left -->
+  <polyline points="14,20 8,20 8,26" stroke="#00ff41" stroke-width="2" fill="none" stroke-linecap="square"/>
+  <!-- Corner ticks - top right -->
+  <polyline points="50,20 56,20 56,26" stroke="#00ff41" stroke-width="2" fill="none" stroke-linecap="square"/>
+  <!-- Corner ticks - bottom left -->
+  <polyline points="14,44 8,44 8,38" stroke="#00ff41" stroke-width="2" fill="none" stroke-linecap="square"/>
+  <!-- Corner ticks - bottom right -->
+  <polyline points="50,44 56,44 56,38" stroke="#00ff41" stroke-width="2" fill="none" stroke-linecap="square"/>
+
+  <!-- Glow dot on pupil -->
+  <circle cx="29" cy="29" r="1.5" fill="white" opacity="0.6"/>
+</svg>
