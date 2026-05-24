@@ -2,7 +2,7 @@
 
 **A real-time AI-powered distraction detection app for deep work sessions.**
 
-Built by [M Adhitya](https://rewrite-labs.netlify.app) — AI Engineer & Founder of Rewrite Labs.
+Built by [M Adhitya](https://rewritelabs.vercel.app/) — AI Engineer & Founder of Rewrite Labs.
 
 ---
 
@@ -174,7 +174,7 @@ FocusVision processes all video **locally in your browser**. No frames, images, 
 **M Adhitya** — AI Engineer, Founder of Rewrite Labs, and author of *The Rewrite*.  
 Working at the intersection of Computer Vision, Deep Tech, and Psychology.
 
-🌐 [rewrite-labs.netlify.app](https://rewrite-labs.netlify.app)
+🌐 [rewrite-labs.netlify.app](https://rewritelabs.vercel.app/)
 
 ---
 

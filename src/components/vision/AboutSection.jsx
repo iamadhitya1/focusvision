@@ -32,7 +32,7 @@ export default function AboutSection() {
           </div>
           <div className="pt-4 border-t border-zinc-800">
             <a
-              href="https://rewrite-labs.netlify.app"
+              href="https://rewritelabs.vercel.app/"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3 bg-[#00ff41] text-[#0a0a0a] font-bold uppercase text-xs tracking-wider hover:bg-[#00cc33] transition-all duration-300 shadow-[0_0_20px_rgba(0,255,65,0.5)]"
