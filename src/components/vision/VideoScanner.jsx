@@ -1,6 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import * as cocoSsd from '@tensorflow-models/coco-ssd';
-import '@tensorflow/tfjs';
 import { Camera, CameraOff } from 'lucide-react';
 
 const FOOD_CLASSES = new Set(['banana','apple','sandwich','orange','hot dog','pizza','donut','cake','broccoli','carrot']);
@@ -30,8 +28,20 @@ export default function VideoScanner({ isActive, ghostMode, onDetectionChange })
   const animationFrameRef = useRef(null);
 
   useEffect(() => {
-    cocoSsd.load().then(setModel).catch(() => setError('Failed to load AI model'));
-  }, []);
+    if (!isActive || model) return;
+    let mounted = true;
+    (async () => {
+      try {
+        await import('@tensorflow/tfjs');
+        const { load } = await import('@tensorflow-models/coco-ssd');
+        const m = await load();
+        if (mounted) setModel(m);
+      } catch {
+        if (mounted) setError('Failed to load AI model');
+      }
+    })();
+    return () => { mounted = false; };
+  }, [isActive]);
 
   useEffect(() => {
     if (!isActive) {
