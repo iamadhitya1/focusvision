@@ -1,183 +1,130 @@
-# 👁️ FocusVision
+# FocusVision
 
-**A real-time AI-powered distraction detection app for deep work sessions.**
+**Real-time distraction detection so you actually ship.**
 
-Built by [M Adhitya](https://rewritelabs.vercel.app/) — AI Engineer & Founder of Rewrite Labs.
-
----
-
-## 🧠 What It Does
-
-FocusVision uses your webcam and a TensorFlow.js object detection model (COCO-SSD) to watch your workspace in real time. The moment it spots a distraction — your phone, food, the TV, or an uninvited visitor — it fires an alert, sounds a beep, and logs the interruption. When your session ends, you get a full performance breakdown: focus score, distraction count, longest streak, and a per-category breakdown.
-
-Think of it as a productivity co-pilot that keeps you honest.
+[![Live App](https://img.shields.io/badge/Live%20App-focusvision--rwl.vercel.app-00ff41?style=for-the-badge)](https://focusvision-rwl.vercel.app)
+[![Free to Start](https://img.shields.io/badge/Free%20Tier-25%20min%2Fday-00ff41?style=for-the-badge)]()
+[![Pro](https://img.shields.io/badge/Pro-₹199%2Fmo-gold?style=for-the-badge)]()
+[![Part of Rewrite Labs](https://img.shields.io/badge/Part%20of-Rewrite%20Labs-0a0a0a?style=for-the-badge)](https://rewritelabs.vercel.app)
 
 ---
 
-## ✨ Features
+## What Is FocusVision?
 
-### 🔍 Real-Time Detection
-- Runs entirely in the browser using TensorFlow.js — no server, no cloud, no data leaves your machine
-- Powered by the COCO-SSD model for fast, accurate object detection
+FocusVision uses your webcam and TensorFlow.js to watch your workspace in real time. The moment it detects a distraction — your phone, food, the TV, a visitor — it fires an alert, sounds a beep, and logs it.
 
-### 🚨 Distraction Categories (all toggleable)
-| Category | What It Catches |
+When your session ends, you get a full breakdown: focus score, distraction count by category, longest focus streak, and session history.
+
+You have the ideas. You just need to stay in the chair long enough to ship them.
+
+🌐 **[focusvision-rwl.vercel.app](https://focusvision-rwl.vercel.app)**
+
+---
+
+## How It Works
+
+1. Sign in with Google or email (via Clerk)
+2. Set your session goal (e.g. 25 minutes)
+3. Enable or disable which distraction types to watch for
+4. Start — FocusVision runs in your browser tab, watching in real time
+5. Every distraction is logged. End the session to see your full breakdown.
+
+---
+
+## What It Detects
+
+| Category | What Triggers It |
 |---|---|
-| **Phone** | Cell phone / mobile phone in frame |
-| **Food** | Banana, apple, sandwich, pizza, donut, and more |
-| **TV** | Television or remote control visible |
-| **Visitor** | More than one person in the frame |
-| **Seat Empty** | You've left your desk (triggers after 5 seconds) |
+| 📱 Phone | Mobile phone visible in frame |
+| 🍕 Food | Food items detected (banana, pizza, sandwich, and more) |
+| 📺 TV | Television or remote control in frame |
+| 👥 Visitor | More than one person detected |
+| 🪑 Seat Empty | You've left your desk (triggers after 5 seconds) |
 
-### ⏱️ Session Tracking
-- Live session timer
-- Real-time focus score (% of time spent distraction-free)
-- Longest uninterrupted focus streak
-- Distraction count (live, per session)
-- Session history — last 30 sessions stored locally
-
-### 🔔 Multi-Channel Alerts
-- Pulsing red border animation when a distraction is detected
-- Audio beep (via Web Audio API)
-- Browser push notifications (with permission)
-- 5-minute snooze per alert category
-
-### 🎯 Session Goals
-- Set a focus goal (e.g., 25 minutes — Pomodoro style)
-- Plays a success sound and shows a banner + notification when goal is reached
-- Session summary on stop: score, duration, breakdown, goal met/missed
-
-### 👻 Ghost Mode
-- Hides the video scanner overlay — useful when you want detection running discreetly
-
-### 🖥️ UI
-- Terminal-aesthetic dark interface: `#0a0a0a` background, `#00ff41` green accents
-- Monospace font throughout
-- Fully responsive (desktop + mobile)
+All 5 categories are individually toggleable. Detection runs via COCO-SSD (TensorFlow.js) — entirely in your browser.
 
 ---
 
-## 🛠️ Tech Stack
+## Free vs Pro
 
-| Layer | Technology |
+| Feature | Free | Pro |
+|---|---|---|
+| Daily session limit | 25 min/day | Unlimited |
+| Distraction detection | All 5 types | All 5 types |
+| Session history | Last 7 sessions | 90-day history |
+| Ghost Mode | ❌ | ✅ (stealth monitoring, UI hidden) |
+| Session report export | ❌ | ✅ |
+| Price | ₹0 | ₹199/month · ₹1,499/year |
+
+Pro is billed via Razorpay. Cancel anytime. 7-day money-back guarantee.
+
+---
+
+## Session Stats
+
+Every session tracks:
+
+- **Focus Score** — % of session spent distraction-free
+- **Distraction Count** — total interruptions logged
+- **Distraction Breakdown** — by category (phone vs food vs TV etc.)
+- **Longest Streak** — longest uninterrupted focus run
+- **Session Goal** — met or missed
+
+---
+
+## Tech Stack
+
+| Layer | Tech |
 |---|---|
-| Framework | React 18 |
-| Build Tool | Vite 5 |
-| Styling | Tailwind CSS 3 |
-| AI / ML | TensorFlow.js 4, COCO-SSD |
-| Icons | Lucide React |
-| Notifications | Web Notifications API |
-| Audio | Web Audio API |
-| Storage | localStorage (session history) |
+| Framework | React 19 + Vite |
+| Styling | Tailwind CSS |
+| AI / ML | TensorFlow.js 4 + COCO-SSD model |
+| Auth | Clerk (Google + email sign-in) |
+| Payments | Razorpay (monthly + yearly subscriptions) |
+| Alerts | Web Notifications API + Web Audio API |
+| Storage | localStorage (session history, per user ID) |
+| Deployment | Vercel (serverless functions) |
+
+### API Routes (Vercel Serverless)
+
+| Route | Purpose |
+|---|---|
+| `POST /api/create-subscription` | Creates a Razorpay subscription |
+| `POST /api/verify-payment` | Verifies HMAC signature post-payment |
+| `POST /api/verify-subscription` | Checks active subscription status |
 
 ---
 
-## 📁 Project Structure
+## Privacy
 
-```
-focusvision/
-├── src/
-│   ├── main.jsx                        # App entry point
-│   ├── globals.css                     # Global styles & animations
-│   ├── pages/
-│   │   └── FocusVision.jsx             # Root page component & core logic
-│   └── components/
-│       ├── ui/
-│       │   ├── button.jsx              # Reusable button component
-│       │   └── dialog.jsx              # Reusable dialog / modal component
-│       └── vision/
-│           ├── VideoScanner.jsx        # Webcam feed + TF.js detection loop
-│           ├── ControlPanel.jsx        # Start/stop, ghost mode, goal, toggles
-│           ├── StatusIndicator.jsx     # Live status chip in the header
-│           ├── AlertOverlay.jsx        # Full-screen alert overlay + snooze
-│           ├── SessionStats.jsx        # Live stats bar during a session
-│           ├── SessionSummary.jsx      # End-of-session modal with breakdown
-│           ├── HistoryPanel.jsx        # Sidebar showing past 30 sessions
-│           └── AboutSection.jsx        # About dialog (Rewrite Labs info)
-├── package.json
-├── vite.config.js
-├── tailwind.config.js
-└── postcss.config.js
-```
+- All video processing runs **locally in your browser** via TensorFlow.js — no frames are ever sent to a server
+- Session history is stored in your browser's localStorage, keyed to your user ID
+- Auth is handled by Clerk — only your name and email are stored
+- Webcam access is revoked when the session ends
 
 ---
 
-## 🚀 Getting Started
+## Part of Rewrite Labs
 
-### Prerequisites
-- Node.js ≥ 18
-- A modern browser (Chrome recommended for best webcam + TF.js performance)
-- A webcam
+FocusVision is one of six AI tools built under [Rewrite Labs](https://rewritelabs.vercel.app) — an AI tool studio for engineers and builders.
 
-### Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/YOUR_USERNAME/focusvision.git
-cd focusvision
-
-# Install dependencies
-npm install
-
-# Start the dev server
-npm run dev
-```
-
-Then open [http://localhost:5173](http://localhost:5173) in your browser.
-
-### Build for Production
-
-```bash
-npm run build
-```
-
-The output will be in the `dist/` folder — deploy it to any static host (Vercel, Netlify, GitHub Pages, etc.).
-
-### Preview Production Build Locally
-
-```bash
-npm run preview
-```
+| Tool | What It Solves |
+|---|---|
+| [Unclause](https://unclause-rwl.vercel.app) | Understand contracts before you sign |
+| [ToneFix](https://tonefix-rwl.vercel.app) | Fix your tone before you hit send |
+| [Lectura.AI](https://lectura-rwl.vercel.app) | AI lecture transcription + study tools |
+| [DataPulse](https://datapulse-rwl.vercel.app) | Upload data, get instant insights |
+| [Rewrite OS](https://rewriteos-rwl.vercel.app) | Personal OS for engineers |
 
 ---
 
-## 🔒 Privacy
+## The Builder
 
-FocusVision processes all video **locally in your browser**. No frames, images, or detection results are ever sent to any server. The only data that persists is your session history, which is stored in your browser's `localStorage`.
+**M. Adhitya** — CS Engineer · AI Researcher · Published Author · Solo Founder
 
----
-
-## ⚙️ How Detection Works
-
-1. On session start, FocusVision loads the COCO-SSD model via TensorFlow.js.
-2. It runs inference on the live webcam feed at a regular interval.
-3. Each prediction includes a class label and confidence score.
-4. Enabled distraction types are checked against configurable thresholds (e.g., `score > 0.4` for phone, `score > 0.5` for food).
-5. When a distraction is confirmed, an alert fires with an 8-second cooldown to prevent spam.
-6. Clearing the distraction from frame automatically resolves the alert.
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-M.%20Adhitya-0A66C2?style=flat-square&logo=linkedin)](https://www.linkedin.com/in/loveadhitya/)
+[![Rewrite Labs](https://img.shields.io/badge/Studio-rewritelabs.vercel.app-00ff41?style=flat-square)](https://rewritelabs.vercel.app)
 
 ---
 
-## 🗺️ Roadmap
-
-- [ ] Posture detection (slouch alert)
-- [ ] Emotion / drowsiness detection
-- [ ] Exportable session reports (PDF / CSV)
-- [ ] Custom alert sound upload
-- [ ] Configurable cooldown durations
-- [ ] Cloud sync for session history
-
----
-
-## 👨‍💻 Author
-
-**M Adhitya** — AI Engineer, Founder of Rewrite Labs, and author of *The Rewrite*.  
-Working at the intersection of Computer Vision, Deep Tech, and Psychology.
-
-🌐 [rewrite-labs.netlify.app](https://rewritelabs.vercel.app/)
-
----
-
-## 📄 License
-
-This project is private. All rights reserved — © 2026 Rewrite Labs.
+© 2026 Rewrite Labs · All rights reserved.

@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { SignedIn, SignedOut, SignInButton, UserButton, useUser } from '@clerk/clerk-react';
 import VideoScanner from '@/components/vision/VideoScanner';
 import ControlPanel from '@/components/vision/ControlPanel';
 import StatusIndicator from '@/components/vision/StatusIndicator';
@@ -7,7 +8,9 @@ import SessionStats from '@/components/vision/SessionStats';
 import SessionSummary from '@/components/vision/SessionSummary';
 import HistoryPanel from '@/components/vision/HistoryPanel';
 import AboutSection from '@/components/vision/AboutSection';
-import { Activity, History } from 'lucide-react';
+import PricingModal from '@/components/vision/PricingModal';
+import { usePro } from '@/hooks/usePro';
+import { Activity, History, Zap } from 'lucide-react';
 
 const FOOD_CLASSES = new Set(['banana','apple','sandwich','orange','hot dog','pizza','donut','cake','broccoli','carrot']);
 const TV_CLASSES = new Set(['tv','remote']);
@@ -57,15 +60,19 @@ function notify(type, count) {
   new Notification(`FocusVision — ${title}`, { body: `${body} (Distraction #${count})`, tag: 'focusvision-alert' });
 }
 
-function saveSession(session) {
-  const raw = localStorage.getItem('fv_history');
+function saveSession(session, userId) {
+  const key = userId ? `fv_history_${userId}` : 'fv_history';
+  const raw = localStorage.getItem(key);
   const history = raw ? JSON.parse(raw) : [];
   history.push(session);
-  if (history.length > 30) history.shift();
-  localStorage.setItem('fv_history', JSON.stringify(history));
+  if (history.length > 90) history.shift();
+  localStorage.setItem(key, JSON.stringify(history));
 }
 
-export default function FocusVision() {
+function AppContent() {
+  const { user } = useUser();
+  const { isPro, activatePro, getRemainingSeconds, recordUsage } = usePro();
+
   const [isActive, setIsActive] = useState(false);
   const [ghostMode, setGhostMode] = useState(false);
   const [activeAlert, setActiveAlert] = useState(null);
@@ -76,11 +83,19 @@ export default function FocusVision() {
   const [completedSession, setCompletedSession] = useState(null);
   const [goalReached, setGoalReached] = useState(false);
 
+  // Pro modal state
+  const [showPricing, setShowPricing] = useState(false);
+  const [pricingReason, setPricingReason] = useState('');
+
   // Session stats
   const [sessionSeconds, setSessionSeconds] = useState(0);
   const [distractedSeconds, setDistractedSeconds] = useState(0);
   const [distractionCount, setDistractionCount] = useState(0);
   const [longestStreakSeconds, setLongestStreakSeconds] = useState(0);
+
+  // Auto-stop for free daily limit
+  const [autoStopPending, setAutoStopPending] = useState(false);
+  const sessionLimitRef = useRef(Infinity); // max seconds this session (Infinity for Pro)
 
   const distractedRef = useRef(false);
   const currentStreakRef = useRef(0);
@@ -95,6 +110,9 @@ export default function FocusVision() {
   const snoozeUntil = useRef(Object.fromEntries(ALL_TYPES.map(t => [t, 0])));
   const seatEmptyTimerRef = useRef(null);
   const goalNotifiedRef = useRef(false);
+
+  // Ref so session timer can call handleStop without stale closure issues
+  const handleStopRef = useRef(null);
 
   useEffect(() => {
     if (Notification.permission === 'default') Notification.requestPermission();
@@ -131,9 +149,23 @@ export default function FocusVision() {
           });
         }
       }
+
+      // Free daily limit auto-stop
+      if (sessionLimitRef.current !== Infinity && sessionSecondsRef.current >= sessionLimitRef.current) {
+        setAutoStopPending(true);
+      }
     }, 1000);
     return () => clearInterval(interval);
   }, [isActive, sessionGoal]);
+
+  // Handle auto-stop when free daily limit is hit
+  useEffect(() => {
+    if (!autoStopPending || !isActive) return;
+    setAutoStopPending(false);
+    handleStopRef.current?.();
+    setPricingReason('daily_limit');
+    setShowPricing(true);
+  }, [autoStopPending, isActive]);
 
   const fireAlert = useCallback((type) => {
     if (cooldowns.current[type]) return;
@@ -205,11 +237,12 @@ export default function FocusVision() {
       breakdown: { ...distractionBreakdownRef.current },
     };
 
-    saveSession(session);
+    saveSession(session, user?.id);
+    recordUsage(session.duration); // track daily usage for free users
     setCompletedSession(session);
     setShowSummary(true);
 
-    // Reset
+    // Reset refs
     sessionSecondsRef.current = 0; distractedSecondsRef.current = 0;
     distractionCountRef.current = 0; longestStreakRef.current = 0;
     currentStreakRef.current = 0; distractedRef.current = false;
@@ -218,14 +251,41 @@ export default function FocusVision() {
     snoozeUntil.current = Object.fromEntries(ALL_TYPES.map(t => [t, 0]));
     clearTimeout(seatEmptyTimerRef.current); seatEmptyTimerRef.current = null;
     goalNotifiedRef.current = false;
+    sessionLimitRef.current = Infinity;
     setSessionSeconds(0); setDistractedSeconds(0); setDistractionCount(0);
     setLongestStreakSeconds(0); setActiveAlert(null); setGhostMode(false);
     setGoalReached(false); setIsActive(false);
   };
 
+  // Keep handleStop ref up to date every render
+  handleStopRef.current = handleStop;
+
   const handleToggleActive = () => {
     if (isActive) { handleStop(); return; }
+
+    // Check free daily limit before starting
+    if (!isPro) {
+      const remaining = getRemainingSeconds();
+      if (remaining <= 0) {
+        setPricingReason('daily_limit');
+        setShowPricing(true);
+        return;
+      }
+      sessionLimitRef.current = remaining;
+    } else {
+      sessionLimitRef.current = Infinity;
+    }
+
     setIsActive(true);
+  };
+
+  const handleToggleGhost = () => {
+    if (!isPro) {
+      setPricingReason('ghost_mode');
+      setShowPricing(true);
+      return;
+    }
+    setGhostMode(g => !g);
   };
 
   const focusScore = sessionSeconds > 0
@@ -247,9 +307,19 @@ export default function FocusVision() {
             </h1>
           </div>
           <div className="flex items-center gap-4">
+            {!isPro && (
+              <button
+                onClick={() => { setPricingReason(''); setShowPricing(true); }}
+                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 border border-[#00ff41]/50 text-[#00ff41] hover:bg-[#00ff41]/10 transition-all text-[10px] font-mono uppercase tracking-wider"
+              >
+                <Zap className="w-3 h-3" />
+                Upgrade
+              </button>
+            )}
             <button onClick={() => setShowHistory(true)} className="text-zinc-600 hover:text-[#00ff41] transition-colors">
               <History className="w-4 h-4" />
             </button>
+            <UserButton afterSignOutUrl="/" />
             <StatusIndicator isActive={isActive} alertType={activeAlert} />
           </div>
         </div>
@@ -260,6 +330,15 @@ export default function FocusVision() {
         <div className="bg-[#00ff41]/10 border-b-2 border-[#00ff41] px-6 py-2 text-center">
           <span className="text-[#00ff41] text-xs font-mono uppercase tracking-wider glow-text">
             🎉 Goal Reached — {sessionGoal} min focus complete! Keep going or end session.
+          </span>
+        </div>
+      )}
+
+      {/* Free daily limit warning */}
+      {!isPro && isActive && sessionLimitRef.current !== Infinity && (
+        <div className="bg-yellow-950/30 border-b border-yellow-700/30 px-6 py-1.5 text-center">
+          <span className="text-yellow-500 text-[10px] font-mono uppercase tracking-wider">
+            Free plan — {Math.max(0, Math.ceil((sessionLimitRef.current - sessionSeconds) / 60))} min remaining today
           </span>
         </div>
       )}
@@ -303,7 +382,7 @@ export default function FocusVision() {
             sessionGoal={sessionGoal}
             enabledDistractions={enabledDistractions}
             onToggleActive={handleToggleActive}
-            onToggleGhost={() => setGhostMode(g => !g)}
+            onToggleGhost={handleToggleGhost}
             onSetGoal={setSessionGoal}
             onToggleDistraction={key => setEnabledDistractions(prev => ({ ...prev, [key]: !prev[key] }))}
           />
@@ -314,6 +393,14 @@ export default function FocusVision() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="text-xs text-zinc-600 uppercase tracking-wider">
             Powered by TensorFlow.js • COCO-SSD Model
+          </div>
+          <div className="flex items-center gap-4">
+            <a href="/legal.html" className="text-zinc-700 hover:text-zinc-500 text-[10px] uppercase tracking-wider transition-colors">
+              Privacy · Terms · Refund Policy
+            </a>
+            <a href="mailto:support@rewritelabs.in" className="text-zinc-700 hover:text-zinc-500 text-[10px] uppercase tracking-wider transition-colors">
+              Contact
+            </a>
           </div>
           <AboutSection />
         </div>
@@ -327,7 +414,69 @@ export default function FocusVision() {
         />
       )}
 
-      {showHistory && <HistoryPanel onClose={() => setShowHistory(false)} />}
+      {showHistory && (
+        <HistoryPanel
+          userId={user?.id}
+          isPro={isPro}
+          onClose={() => setShowHistory(false)}
+          onUpgrade={() => { setShowHistory(false); setPricingReason('history'); setShowPricing(true); }}
+        />
+      )}
+
+      {showPricing && (
+        <PricingModal
+          reason={pricingReason}
+          onClose={() => setShowPricing(false)}
+          onUpgrade={(subscriptionId) => {
+            activatePro(subscriptionId);
+            setShowPricing(false);
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+export default function FocusVision() {
+  return (
+    <>
+      <SignedIn>
+        <AppContent />
+      </SignedIn>
+
+      <SignedOut>
+        <div className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center font-mono px-4">
+          <div className="text-center max-w-sm">
+            <div className="w-3 h-3 rounded-full bg-[#00ff41] animate-pulse mx-auto mb-8 shadow-[0_0_20px_rgba(0,255,65,0.8)]" />
+            <h1 className="text-3xl font-bold text-[#00ff41] uppercase tracking-widest glow-text mb-2">
+              FocusVision
+            </h1>
+            <p className="text-zinc-500 text-xs uppercase tracking-widest mb-2">
+              by Rewrite Labs
+            </p>
+            <p className="text-zinc-400 text-sm mb-10 leading-relaxed">
+              AI-powered focus monitoring using your webcam. Stay on task, eliminate distractions.
+            </p>
+            <SignInButton mode="modal">
+              <button className="px-8 py-3 bg-[#00ff41] hover:bg-[#00cc33] text-[#0a0a0a] font-bold text-xs uppercase tracking-widest transition-all shadow-[0_0_20px_rgba(0,255,65,0.4)] w-full">
+                Sign In to Start Focusing
+              </button>
+            </SignInButton>
+            <p className="text-zinc-700 text-[10px] uppercase tracking-wider mt-6">
+              Free · 25 min/day · Pro upgrades available
+            </p>
+            <div className="flex items-center justify-center gap-4 mt-8">
+              <a href="/legal.html" className="text-zinc-800 hover:text-zinc-600 text-[9px] uppercase tracking-wider transition-colors">
+                Privacy · Terms · Refund
+              </a>
+              <span className="text-zinc-800 text-[9px]">·</span>
+              <a href="mailto:support@rewritelabs.in" className="text-zinc-800 hover:text-zinc-600 text-[9px] uppercase tracking-wider transition-colors">
+                support@rewritelabs.in
+              </a>
+            </div>
+          </div>
+        </div>
+      </SignedOut>
+    </>
   );
 }
