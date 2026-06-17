@@ -120,8 +120,9 @@ FocusVision is one of six AI tools built under [Rewrite Labs](https://rewritelab
 
 ## The Builder
 
-**M. Adhitya** — CS Engineer · AI Researcher · Published Author · Solo Founder
+**[M. Adhitya](https://iamadhitya.vercel.app)** — Founder of [Rewrite Labs](https://rewritelabs.vercel.app), final-year B.Tech Computer Engineering student at IITRAM Ahmedabad. Builds AI products and open source libraries.
 
+[![Portfolio](https://img.shields.io/badge/Portfolio-iamadhitya.vercel.app-00ffff?style=flat-square)](https://iamadhitya.vercel.app)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-M.%20Adhitya-0A66C2?style=flat-square&logo=linkedin)](https://www.linkedin.com/in/loveadhitya/)
 [![Rewrite Labs](https://img.shields.io/badge/Studio-rewritelabs.vercel.app-00ff41?style=flat-square)](https://rewritelabs.vercel.app)
 
