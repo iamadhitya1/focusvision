@@ -21,7 +21,7 @@ export default function AboutSection() {
         <div className="space-y-6 text-zinc-300">
           <div className="border-l-2 border-[#00ff41] pl-4 space-y-2">
             <p className="text-sm leading-relaxed">
-              <span className="text-[#00ff41] font-bold">M Adhitya</span> is an AI Engineer and the Founder of Rewrite Labs.
+              <span className="text-[#00ff41] font-bold">M Adhitya</span> is an AI Engineer who runs Rewrite Labs, his personal studio.
               He is the author of <span className="text-[#00ffff] italic">'The Rewrite,'</span> a manual on escaping the script
               and reprogramming human efficiency.
             </p>
