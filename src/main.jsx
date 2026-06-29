@@ -1,5 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { inject } from '@vercel/analytics'
+inject()
 import { ClerkProvider } from '@clerk/clerk-react';
 import FocusVision from './pages/FocusVision';
 import './globals.css';
