@@ -30,7 +30,7 @@ export default function AboutSection() {
               <span className="text-[#00ff41]">Deep Tech</span>, and <span className="text-[#00ff41]">Psychology</span>.
             </p>
           </div>
-          <div className="pt-4 border-t border-zinc-800">
+          <div className="pt-4 border-t border-zinc-800 flex flex-wrap gap-3">
             <a
               href="https://rewritelabs.vercel.app/"
               target="_blank"
@@ -39,6 +39,12 @@ export default function AboutSection() {
             >
               Visit Rewrite Labs
               <ExternalLink className="w-4 h-4" />
+            </a>
+            <a
+              href="mailto:rewritelabshq@gmail.com?subject=FocusVision%20Support"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-transparent border border-zinc-700 text-zinc-300 font-bold uppercase text-xs tracking-wider hover:border-[#00ff41] hover:text-[#00ff41] transition-all duration-300"
+            >
+              Contact Support
             </a>
           </div>
           <div className="text-xs text-zinc-600 uppercase tracking-wider pt-4 border-t border-zinc-800">

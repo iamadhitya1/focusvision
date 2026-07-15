@@ -398,7 +398,7 @@ function AppContent() {
             <a href="/legal.html" className="text-zinc-700 hover:text-zinc-500 text-[10px] uppercase tracking-wider transition-colors">
               Privacy · Terms · Refund Policy
             </a>
-            <a href="mailto:support@rewritelabs.in" className="text-zinc-700 hover:text-zinc-500 text-[10px] uppercase tracking-wider transition-colors">
+            <a href="mailto:rewritelabshq@gmail.com?subject=FocusVision%20Support" className="text-zinc-700 hover:text-zinc-500 text-[10px] uppercase tracking-wider transition-colors">
               Contact
             </a>
           </div>
