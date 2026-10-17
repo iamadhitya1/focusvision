@@ -10,10 +10,8 @@ import HistoryPanel from '@/components/vision/HistoryPanel';
 import AboutSection from '@/components/vision/AboutSection';
 import PricingModal from '@/components/vision/PricingModal';
 import { usePro } from '@/hooks/usePro';
+import { classifyPredictions } from '@/lib/detection';
 import { Activity, History, Zap } from 'lucide-react';
-
-const FOOD_CLASSES = new Set(['banana','apple','sandwich','orange','hot dog','pizza','donut','cake','broccoli','carrot']);
-const TV_CLASSES = new Set(['tv','remote']);
 
 const ALERT_CONFIGS = {
   phone:       { title: 'Phone Detected!',    body: 'Put your phone down and focus.' },
@@ -197,11 +195,7 @@ function AppContent() {
   }, []);
 
   const handleDetectionChange = useCallback((predictions) => {
-    const persons = predictions.filter(p => p.class === 'person' && p.score > 0.5);
-    const hasPhone = predictions.some(p => (p.class === 'cell phone' || p.class === 'mobile phone') && p.score > 0.4);
-    const hasFood = predictions.some(p => FOOD_CLASSES.has(p.class) && p.score > 0.5);
-    const hasTV = predictions.some(p => TV_CLASSES.has(p.class) && p.score > 0.5);
-    const personCount = persons.length;
+    const { hasPhone, hasFood, hasTV, personCount } = classifyPredictions(predictions);
 
     if (enabledDistractions.phone)       { if (hasPhone)        fireAlert('phone');       else clearAlert('phone'); }
     if (enabledDistractions.food)        { if (hasFood)         fireAlert('food');        else clearAlert('food'); }
