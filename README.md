@@ -120,7 +120,7 @@ FocusVision is one of six AI tools built under [Rewrite Labs](https://rewritelab
 
 ## The Builder
 
-**[M. Adhitya](https://iamadhitya.vercel.app)** — builder at [Rewrite Labs](https://rewritelabs.vercel.app) personal studio, final-year B.Tech Computer Engineering student at IITRAM Ahmedabad. Builds AI products and open source libraries.
+**[M. Adhitya](https://iamadhitya.vercel.app)** — builder at [Rewrite Labs](https://rewritelabs.vercel.app) personal studio, final-year B.Tech Computer Engineering student. Builds AI products and open source libraries.
 
 [![Portfolio](https://img.shields.io/badge/Portfolio-iamadhitya.vercel.app-00ffff?style=flat-square)](https://iamadhitya.vercel.app)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-M.%20Adhitya-0A66C2?style=flat-square&logo=linkedin)](https://www.linkedin.com/in/iamadhitya/)
@@ -129,3 +129,69 @@ FocusVision is one of six AI tools built under [Rewrite Labs](https://rewritelab
 ---
 
 © 2026 Rewrite Labs · All rights reserved.
+
+---
+
+## Set up on a new laptop
+
+Install [Git](https://git-scm.com) and [Node.js 22](https://nodejs.org). Then:
+
+```powershell
+git clone https://github.com/iamadhitya1/focusvision.git focusvision
+```
+
+```powershell
+cd focusvision
+```
+
+```powershell
+npm ci
+```
+
+### Keys
+
+Create `.env.local` in the project folder. Never commit it. Add the same values in the Vercel
+project under Settings, Environment Variables.
+
+| Name | Where to get it |
+|---|---|
+| `VITE_CLERK_PUBLISHABLE_KEY` | Clerk dashboard, API keys |
+| `VITE_RAZORPAY_KEY_ID` | Razorpay dashboard, API keys (public key id) |
+| `RAZORPAY_KEY_ID` | Razorpay dashboard, API keys |
+| `RAZORPAY_KEY_SECRET` | Razorpay dashboard, API keys (server only) |
+| `PADDLE_API_KEY` | Paddle dashboard (only for the older licence-key check) |
+| `FOCUSVISION_PRODUCT_ID` | Paddle dashboard (only for the older licence-key check) |
+
+### Run, test and deploy
+
+```powershell
+npm run dev
+```
+
+```powershell
+npm test
+```
+
+`npm run dev` serves the frontend only. The functions in `api/` run on Vercel (or with `npx vercel dev`).
+
+Deploy. Link the project once. The build script then writes a separate deploy folder:
+
+```powershell
+npx vercel link --project focusvision
+```
+
+```powershell
+npm run build:vercel
+```
+
+```powershell
+cd ../focusvision-deploy
+```
+
+```powershell
+npx vercel --prod
+```
+
+## Licence
+
+All rights reserved. See [LICENSE](LICENSE).
